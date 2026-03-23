@@ -1,0 +1,78 @@
+# 小自习室系统 - Docker Compose 配置
+# 使用方法: docker-compose up -d
+
+version: '3.8'
+
+services:
+  # ========== Redis 服务 ==========
+  redis:
+    image: redis:7-alpine
+    container_name: xiaozixi-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # ========== 后端服务 ==========
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xiaozixi-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PRODUCTION=true
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-in-production}
+      - ALLOWED_ORIGINS=http://localhost:5173,http://localhost
+      - REDIS_URL=redis://redis:6379/0
+      - DATABASE_URL=sqlite:////app/xiaozixi.db
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/logs:/app/logs
+      - ./backend/xiaozixi.db:/app/xiaozixi.db
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ========== 前端服务 ==========
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: xiaozixi-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+# ========== 数据卷 ==========
+volumes:
+  redis_data:
+    driver: local
+
+# ========== 网络 ==========
+networks:
+  default:
+    name: xiaozixi-network

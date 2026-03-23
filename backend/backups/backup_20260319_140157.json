@@ -1,0 +1,394 @@
+{
+  "version": "1.0",
+  "created_at": "2026-03-19T14:01:56.971554",
+  "tables": {
+    "users": [
+      {
+        "id": 1,
+        "username": "admin",
+        "password": "$2b$12$Af3xshgnJGDH9ONPkW.JX.WoqEwxz1gPEthjiucKov5bE2yrF8na6",
+        "name": "管理员",
+        "real_name": "管理员",
+        "role": "admin",
+        "is_active": true,
+        "created_at": "2026-03-19T08:42:06.876586"
+      },
+      {
+        "id": 2,
+        "username": "test_student1",
+        "password": "$2b$12$wld808NxvtCiKiOM2aiQc.nWqT/RIiRtJBpCN51KVJ9xWbEA1R.hu",
+        "name": "测试学生小明",
+        "real_name": "测试学生小明",
+        "role": "student",
+        "is_active": true,
+        "created_at": "2026-03-19T08:42:07.283160"
+      },
+      {
+        "id": 3,
+        "username": "test_student2",
+        "password": "$2b$12$clplKWtydtkgKsVU4rTUkuqdPF2QuU5V7JeJYQbFVQUXF0iLIgNBS",
+        "name": "测试学生小红",
+        "real_name": "测试学生小红",
+        "role": "student",
+        "is_active": true,
+        "created_at": "2026-03-19T08:42:07.672963"
+      }
+    ],
+    "subjects": [
+      {
+        "id": 1,
+        "stage": "primary",
+        "name": "语文",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 2,
+        "stage": "primary",
+        "name": "数学",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 3,
+        "stage": "primary",
+        "name": "英语",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 4,
+        "stage": "primary",
+        "name": "道德与法治",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 5,
+        "stage": "primary",
+        "name": "科学",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 6,
+        "stage": "middle",
+        "name": "语文",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 7,
+        "stage": "middle",
+        "name": "数学",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 8,
+        "stage": "middle",
+        "name": "英语",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 9,
+        "stage": "middle",
+        "name": "物理",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 10,
+        "stage": "middle",
+        "name": "化学",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 11,
+        "stage": "middle",
+        "name": "生物",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 12,
+        "stage": "middle",
+        "name": "历史",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 13,
+        "stage": "middle",
+        "name": "地理",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 14,
+        "stage": "middle",
+        "name": "道德与法治",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 15,
+        "stage": "high",
+        "name": "语文",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 16,
+        "stage": "high",
+        "name": "数学",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 17,
+        "stage": "high",
+        "name": "英语",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 18,
+        "stage": "high",
+        "name": "物理",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 19,
+        "stage": "high",
+        "name": "化学",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 20,
+        "stage": "high",
+        "name": "生物",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 21,
+        "stage": "high",
+        "name": "历史",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 22,
+        "stage": "high",
+        "name": "地理",
+        "description": null,
+        "created_at": null
+      },
+      {
+        "id": 23,
+        "stage": "high",
+        "name": "政治",
+        "description": null,
+        "created_at": null
+      }
+    ],
+    "knowledge_points": [
+      {
+        "id": 1,
+        "subject_id": 2,
+        "title": "认识整数",
+        "content": "整数是不含小数和分数的数，包括正整数、零和负整数。例如：-3、-2、-1、0、1、2、3 都是整数。",
+        "difficulty": 2,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 2,
+        "subject_id": 2,
+        "title": "加法交换律",
+        "content": "两个数相加，交换加数的位置，和不变。公式：a + b = b + a。例如：3+5=5+3=8。",
+        "difficulty": 2,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 3,
+        "subject_id": 2,
+        "title": "乘法分配律",
+        "content": "两个数的和与一个数相乘，等于两个加数分别与这个数相乘后再相加。公式：(a+b)×c = a×c + b×c。",
+        "difficulty": 3,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 4,
+        "subject_id": 2,
+        "title": "分数的意义",
+        "content": "把一个整体平均分成若干份，表示其中一份或几份的数叫做分数。如3/4表示把整体分成4份取其中3份。",
+        "difficulty": 3,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 5,
+        "subject_id": 2,
+        "title": "面积与周长",
+        "content": "周长是图形一圈的长度之和；面积是图形所占平面的大小。长方形周长=(长+宽)×2，面积=长×宽。",
+        "difficulty": 3,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 6,
+        "subject_id": 1,
+        "title": "比喻修辞",
+        "content": "比喻是用某一具体、浅显的事物来说明另一较抽象、深奥的事物的修辞手法，分为明喻、暗喻、借喻三种。",
+        "difficulty": 3,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 7,
+        "subject_id": 1,
+        "title": "古诗三首·静夜思",
+        "content": "床前明月光，疑是地上霜。举头望明月，低头思故乡。——李白。表达诗人客居他乡对故乡的思念之情。",
+        "difficulty": 2,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 12,
+        "subject_id": 9,
+        "title": "速度与加速度",
+        "content": "速度v=s/t，表示物体运动快慢；加速度a=(v₂-v₁)/t，表示速度变化快慢。匀速直线运动加速度为0。",
+        "difficulty": 4,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 13,
+        "subject_id": 9,
+        "title": "牛顿第二定律",
+        "content": "物体的加速度与所受合外力成正比，与质量成反比。公式：F=ma。F单位牛顿(N)，m单位千克(kg)，a单位m/s²。",
+        "difficulty": 5,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 14,
+        "subject_id": 9,
+        "title": "欧姆定律",
+        "content": "导体中的电流I与导体两端的电压U成正比，与导体的电阻R成反比。公式：I=U/R。变形：U=IR，R=U/I。",
+        "difficulty": 5,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 15,
+        "subject_id": 10,
+        "title": "质量守恒定律",
+        "content": "化学反应前后，参加反应的各物质质量总和等于生成的各物质质量总和。原因：原子种类、数目、质量在反应前后不变。",
+        "difficulty": 4,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 16,
+        "subject_id": 10,
+        "title": "酸碱盐",
+        "content": "酸：电离产生H⁺；碱：电离产生OH⁻；盐：由金属离子和酸根离子构成。pH<7酸性，pH=7中性，pH>7碱性。",
+        "difficulty": 5,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 17,
+        "subject_id": 16,
+        "title": "函数的奇偶性",
+        "content": "奇函数：f(-x)=-f(x)，图像关于原点对称；偶函数：f(-x)=f(x)，图像关于y轴对称。",
+        "difficulty": 5,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 18,
+        "subject_id": 16,
+        "title": "等差数列",
+        "content": "各项之差相等的数列。通项公式：aₙ=a₁+(n-1)d；前n项和：Sₙ=na₁+n(n-1)d/2。",
+        "difficulty": 4,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 19,
+        "subject_id": 16,
+        "title": "导数的几何意义",
+        "content": "函数f(x)在x₀处的导数f'(x₀)等于曲线在该点切线的斜率。导数>0函数递增，导数<0函数递减。",
+        "difficulty": 5,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 20,
+        "subject_id": 18,
+        "title": "动能定理",
+        "content": "合外力对物体做的功等于物体动能的变化量。W合=ΔEk=½mv₂²-½mv₁²。正功使动能增加，负功使动能减小。",
+        "difficulty": 5,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 21,
+        "subject_id": 18,
+        "title": "万有引力定律",
+        "content": "任意两个物体之间都存在相互吸引力，F=Gm₁m₂/r²。G=6.67×10⁻¹¹ N·m²/kg²。",
+        "difficulty": 5,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      },
+      {
+        "id": 22,
+        "subject_id": 17,
+        "title": "虚拟语气",
+        "content": "虚拟语气表示假设、愿望、建议等非真实情况。与现在事实相反：从句用过去式，主句用would+动词原形。",
+        "difficulty": 4,
+        "tags": null,
+        "sort_order": null,
+        "created_at": null
+      }
+    ],
+    "feynman_records": [],
+    "wrong_questions": [],
+    "review_schedules": [],
+    "study_logs": [],
+    "user_activities": []
+  },
+  "stats": {
+    "total_records": 44,
+    "tables_count": 8,
+    "include_users": true,
+    "include_study_data": true
+  }
+}

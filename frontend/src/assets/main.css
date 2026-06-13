@@ -240,3 +240,488 @@ img {
     min-height: 60px !important;
   }
 }
+
+/* ===== 通用动画效果 ===== */
+
+/* 淡入动画 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 淡入缩放动画 */
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 滑入动画 */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 脉冲动画 */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+}
+
+/* 发光动画 */
+@keyframes glow {
+  from {
+    filter: drop-shadow(0 0 5px rgba(103, 194, 58, 0.5));
+  }
+  to {
+    filter: drop-shadow(0 0 15px rgba(103, 194, 58, 0.8));
+  }
+}
+
+/* 闪烁动画 */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* 通用动画类 */
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.animate-fade-in-scale {
+  animation: fadeInScale 0.5s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideInUp 0.6s ease-out;
+}
+
+.animate-slide-right {
+  animation: slideInRight 0.6s ease-out;
+}
+
+.animate-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+/* ===== 交互优化 ===== */
+
+/* 按钮悬停效果 */
+.el-button {
+  transition: all 0.3s ease !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.el-button:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+.el-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.6s ease;
+}
+
+.el-button:hover::before {
+  left: 100%;
+}
+
+/* 卡片悬停效果 */
+.el-card {
+  transition: all 0.3s ease !important;
+}
+
+.el-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 输入框聚焦效果 */
+.el-input__wrapper {
+  transition: all 0.3s ease !important;
+  border-radius: 8px !important;
+}
+
+.el-input__wrapper:focus-within {
+  box-shadow: 0 0 0 3px rgba(103, 194, 58, 0.2) !important;
+  border-color: #67c23a !important;
+}
+
+/* 选择器聚焦效果 */
+.el-select__wrapper {
+  transition: all 0.3s ease !important;
+  border-radius: 8px !important;
+}
+
+.el-select__wrapper:focus-within {
+  box-shadow: 0 0 0 3px rgba(103, 194, 58, 0.2) !important;
+  border-color: #67c23a !important;
+}
+
+/* 标签悬停效果 */
+.el-tag {
+  transition: all 0.3s ease !important;
+}
+
+.el-tag:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 表格行悬停效果 */
+.el-table__row {
+  transition: all 0.3s ease !important;
+}
+
+.el-table__row:hover {
+  background-color: rgba(103, 194, 58, 0.05) !important;
+}
+
+/* 表单项标签动画 */
+.el-form-item__label {
+  transition: all 0.3s ease !important;
+}
+
+.el-form-item.is-focused .el-form-item__label {
+  color: #67c23a !important;
+  font-weight: 500 !important;
+}
+
+/* 骨架屏动画 */
+.el-skeleton__item {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%) !important;
+  background-size: 200% 100% !important;
+  animation: shimmer 1.5s infinite !important;
+}
+
+/* 对话框动画 */
+.el-dialog {
+  animation: fadeInScale 0.3s ease-out !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}
+
+/* 抽屉动画 */
+.el-drawer {
+  animation: slideInRight 0.3s ease-out !important;
+  border-radius: 16px 0 0 16px !important;
+}
+
+/* 消息提示动画 */
+.el-message {
+  animation: slideInUp 0.3s ease-out !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 通知动画 */
+.el-notification {
+  animation: slideInRight 0.3s ease-out !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 加载动画 */
+.el-loading-spinner .path {
+  stroke: #67c23a !important;
+  animation: dash 1.5s ease-in-out infinite !important;
+}
+
+/* 进度条动画 */
+.el-progress-bar__inner {
+  transition: width 0.6s ease !important;
+  background: linear-gradient(90deg, #67c23a, #409eff) !important;
+}
+
+/* 滑块动画 */
+.el-slider__runway {
+  border-radius: 10px !important;
+}
+
+.el-slider__bar {
+  border-radius: 10px !important;
+  background: linear-gradient(90deg, #67c23a, #409eff) !important;
+}
+
+.el-slider__button {
+  transition: all 0.3s ease !important;
+  box-shadow: 0 2px 8px rgba(103, 194, 58, 0.4) !important;
+}
+
+.el-slider__button:hover {
+  transform: scale(1.1) !important;
+  box-shadow: 0 4px 12px rgba(103, 194, 58, 0.6) !important;
+}
+
+/* 标签页动画 */
+.el-tabs__active-bar {
+  background: linear-gradient(90deg, #67c23a, #409eff) !important;
+  transition: all 0.3s ease !important;
+}
+
+.el-tabs__item {
+  transition: all 0.3s ease !important;
+}
+
+.el-tabs__item:hover {
+  color: #67c23a !important;
+}
+
+.el-tabs__item.is-active {
+  color: #67c23a !important;
+  font-weight: 600 !important;
+}
+
+/* 分页控件动画 */
+.el-pagination__item {
+  transition: all 0.3s ease !important;
+  border-radius: 6px !important;
+}
+
+.el-pagination__item:hover {
+  color: #67c23a !important;
+  border-color: #67c23a !important;
+  transform: translateY(-2px) !important;
+}
+
+.el-pagination__item.is-active {
+  background: linear-gradient(135deg, #67c23a, #409eff) !important;
+  border-color: #67c23a !important;
+  color: white !important;
+}
+
+/* 树形控件动画 */
+.el-tree-node {
+  transition: all 0.3s ease !important;
+}
+
+.el-tree-node:hover {
+  background-color: rgba(103, 194, 58, 0.1) !important;
+}
+
+/* 时间选择器动画 */
+.el-date-picker {
+  animation: fadeInScale 0.3s ease-out !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 颜色选择器动画 */
+.el-color-picker {
+  transition: all 0.3s ease !important;
+}
+
+.el-color-picker:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 分割线动画 */
+.el-divider {
+  position: relative;
+}
+
+.el-divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e4e7ed, transparent);
+}
+
+/* 面包屑动画 */
+.el-breadcrumb__item {
+  transition: all 0.3s ease !important;
+}
+
+.el-breadcrumb__inner:hover {
+  color: #67c23a !important;
+}
+
+/* 步骤条动画 */
+.el-step__head {
+  transition: all 0.3s ease !important;
+}
+
+.el-step.is-finish .el-step__head {
+  background: linear-gradient(135deg, #67c23a, #85ce61) !important;
+  border-color: #67c23a !important;
+}
+
+.el-step.is-active .el-step__head {
+  background: linear-gradient(135deg, #409eff, #667eea) !important;
+  border-color: #409eff !important;
+}
+
+/* 折叠面板动画 */
+.el-collapse-item__content {
+  animation: slideInUp 0.3s ease-out !important;
+}
+
+/* 评分组件动画 */
+.el-rate__icon {
+  transition: all 0.3s ease !important;
+}
+
+.el-rate__icon:hover {
+  transform: scale(1.2) !important;
+}
+
+/* 开关组件动画 */
+.el-switch {
+  transition: all 0.3s ease !important;
+}
+
+.el-switch__core {
+  border-radius: 16px !important;
+  transition: all 0.3s ease !important;
+}
+
+.el-switch.is-active .el-switch__core {
+  background: linear-gradient(135deg, #67c23a, #409eff) !important;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+  transform: scale(1.1);
+}
+
+/* 选中文本样式 */
+::selection {
+  background: rgba(103, 194, 58, 0.3);
+  color: #2d5a27;
+}
+
+/* 禁用状态优化 */
+.el-button.is-disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+.el-input.is-disabled .el-input__wrapper {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+/* 响应式字体大小 */
+@media (max-width: 768px) {
+  html {
+    font-size: 14px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 13px !important;
+  }
+}
+
+/* 深色模式优化 */
+html.dark {
+  /* 深色模式下的动画和交互效果 */
+  .el-button:hover {
+    box-shadow: 0 4px 12px rgba(103, 194, 58, 0.3) !important;
+  }
+  
+  .el-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+  }
+  
+  .el-input__wrapper:focus-within {
+    box-shadow: 0 0 0 3px rgba(103, 194, 58, 0.3) !important;
+  }
+  
+  .el-select__wrapper:focus-within {
+    box-shadow: 0 0 0 3px rgba(103, 194, 58, 0.3) !important;
+  }
+  
+  .el-table__row:hover {
+    background-color: rgba(103, 194, 58, 0.1) !important;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #2d2d2d;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #555;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #777;
+  }
+  
+  ::selection {
+    background: rgba(103, 194, 58, 0.4);
+    color: #ffffff;
+  }
+}

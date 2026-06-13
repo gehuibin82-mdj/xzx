@@ -1,6 +1,5 @@
-from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import sessionmaker, declarative_base as orm_declarative_base
 import os
 import ssl
 
@@ -57,6 +56,10 @@ _db_config = {
     "echo": False,  # 生产环境设置为False，避免SQL日志泄露
 }
 
+# SQLite 特定配置：允许跨线程访问
+if DATABASE_URL.startswith("sqlite"):
+    _db_config["connect_args"] = {"check_same_thread": False}
+
 # 生产环境强制使用SSL连接（仅 PostgreSQL 支持，SQLite 不需要 SSL）
 if _is_production and DATABASE_URL.startswith("postgresql"):
     print("\n[生产环境] 正在配置SSL安全连接...\n")
@@ -74,9 +77,21 @@ if _is_production and DATABASE_URL.startswith("postgresql"):
         print("   请确保数据库支持SSL连接并提供正确的证书配置。\n")
 
 engine = create_engine(**_db_config)
+
+# SQLite WAL 模式优化（提升并发读写性能，解决 gunicorn 多 worker 并发写入冲突）
+if DATABASE_URL.startswith("sqlite"):
+    @event.listens_for(engine, "connect")
+    def set_sqlite_pragma(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA busy_timeout=30000")  # 30秒等待数据库锁，避免并发写入时立即失败
+        cursor.close()
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-Base = declarative_base()
+Base = orm_declarative_base()
 
 # 获取数据库会话
 def get_db():

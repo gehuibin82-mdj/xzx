@@ -63,6 +63,26 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
             f"user={user}"
         )
         
+        # 5xx 错误时记录响应体以便排查
+        if response.status_code >= 500:
+            body = b""
+            async for chunk in response.body_iterator:
+                body += chunk
+            response_body = body.decode("utf-8", errors="replace")[:1000]
+            access_log.error(
+                f"服务器错误详情: {request.method} {request.url.path} "
+                f"status={response.status_code} "
+                f"body={response_body}"
+            )
+            # 重建响应（因为 body_iterator 已被消费）
+            from starlette.responses import Response as StarletteResponse
+            return StarletteResponse(
+                content=body,
+                status_code=response.status_code,
+                headers=dict(response.headers),
+                media_type=response.media_type,
+            )
+        
         return response
 
 

@@ -11,8 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 import logging
 import traceback
 
-# 配置日志
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("xiaozixi")
 
 # ========== 自定义异常类 ==========
 
@@ -128,7 +127,8 @@ def register_error_handlers(app):
             errors.append({
                 "field": field,
                 "message": error["msg"],
-                "type": error["type"]
+                "type": error["type"],
+                "input": str(error.get("input", ""))[:200]  # 截断输入值
             })
         
         logger.warning(
@@ -136,6 +136,15 @@ def register_error_handlers(app):
             f"错误详情: {errors}\n"
             f"请求体: {exc.body}"
         )
+        
+        # 打印到控制台确保可见
+        import sys
+        print(f"\n===== 422 VALIDATION ERROR =====", file=sys.stderr)
+        print(f"Path: {request.url.path}", file=sys.stderr)
+        print(f"Method: {request.method}", file=sys.stderr)
+        print(f"Errors: {errors}", file=sys.stderr)
+        print(f"Body: {str(exc.body)[:500]}", file=sys.stderr)
+        print(f"================================\n", file=sys.stderr)
         
         return JSONResponse(
             status_code=422,

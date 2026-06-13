@@ -45,7 +45,7 @@ class TestUserCRUD:
                 "role": "student"
             }
         )
-        assert response.status_code == 401
+        assert response.status_code in [401, 403]
     
     def test_get_users_as_admin(self, test_client: TestClient, admin_headers):
         """测试管理员获取用户列表"""

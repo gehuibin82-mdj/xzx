@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小自习室 - 学生使用说明</title>
+<style>
+  :root {
+    --green: #2d5a27;
+    --green-light: #67c23a;
+    --green-bg: #f0f9eb;
+    --blue: #409eff;
+    --blue-bg: #ecf5ff;
+    --orange: #e6a23c;
+    --orange-bg: #fdf6ec;
+    --red: #f56c6c;
+    --red-bg: #fef0f0;
+    --gray: #909399;
+    --gray-light: #f5f7fa;
+    --text: #303133;
+    --text-secondary: #606266;
+    --border: #e4e7ed;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    color: var(--text);
+    line-height: 1.8;
+    background: var(--gray-light);
+  }
+
+  /* ===== 封面 ===== */
+  .cover {
+    background: linear-gradient(135deg, #2d5a27 0%, #4a8f3f 50%, #67c23a 100%);
+    color: white;
+    text-align: center;
+    padding: 60px 20px 50px;
+  }
+  .cover h1 {
+    font-size: 36px;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .cover .subtitle {
+    font-size: 16px;
+    opacity: 0.85;
+    margin-bottom: 24px;
+  }
+  .cover .version {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+
+  /* ===== 目录 ===== */
+  .toc {
+    max-width: 800px;
+    margin: -30px auto 0;
+    background: white;
+    border-radius: var(--radius);
+    padding: 24px 32px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    position: relative;
+    z-index: 1;
+  }
+  .toc h2 {
+    font-size: 18px;
+    margin-bottom: 16px;
+    color: var(--green);
+  }
+  .toc-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 24px;
+    list-style: none;
+  }
+  .toc-list a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    transition: color 0.2s;
+  }
+  .toc-list a:hover { color: var(--green); }
+  .toc-list .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: var(--green-bg);
+    color: var(--green);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  /* ===== 主内容区 ===== */
+  .main {
+    max-width: 800px;
+    margin: 24px auto 60px;
+    padding: 0 20px;
+  }
+
+  .section {
+    background: white;
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .section h2 {
+    font-size: 20px;
+    color: var(--green);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--green-bg);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section h2 .emoji { font-size: 24px; }
+
+  .section h3 {
+    font-size: 16px;
+    color: var(--text);
+    margin: 20px 0 10px;
+    padding-left: 12px;
+    border-left: 3px solid var(--green-light);
+  }
+
+  .section p {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .section ul, .section ol {
+    margin: 8px 0 12px 20px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .section li { margin-bottom: 6px; }
+
+  /* 提示框 */
+  .tip {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .tip-green {
+    background: var(--green-bg);
+    border-left: 3px solid var(--green-light);
+    color: #2d5a27;
+  }
+  .tip-blue {
+    background: var(--blue-bg);
+    border-left: 3px solid var(--blue);
+    color: #1a5298;
+  }
+  .tip-orange {
+    background: var(--orange-bg);
+    border-left: 3px solid var(--orange);
+    color: #8a5a1a;
+  }
+  .tip-red {
+    background: var(--red-bg);
+    border-left: 3px solid var(--red);
+    color: #a83232;
+  }
+  .tip strong { font-weight: 600; }
+
+  /* 流程图 */
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 16px 0;
+    justify-content: center;
+  }
+  .flow-step {
+    background: var(--green-bg);
+    border: 1px solid #c8e6c9;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--green);
+    font-weight: 500;
+    text-align: center;
+    min-width: 90px;
+  }
+  .flow-arrow {
+    font-size: 18px;
+    color: var(--green-light);
+    margin: 0 4px;
+  }
+
+  /* 快捷键表格 */
+  .kbd {
+    display: inline-block;
+    background: var(--gray-light);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-size: 12px;
+    font-family: monospace;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  /* 功能卡片 */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .feature-card {
+    background: var(--gray-light);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  .feature-card .icon { font-size: 32px; margin-bottom: 8px; }
+  .feature-card .name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .feature-card .desc { font-size: 12px; color: var(--gray); margin-top: 4px; }
+
+  /* 等级表格 */
+  .level-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+  .level-table th {
+    background: var(--green-bg);
+    color: var(--green);
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+  }
+  .level-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .level-table tr:hover td { background: #fafafa; }
+
+  /* FAQ */
+  .faq-item {
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .faq-q {
+    background: var(--gray-light);
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .faq-a {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* 页脚 */
+  .footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--gray);
+    font-size: 13px;
+  }
+  .footer a { color: var(--green); text-decoration: none; }
+
+  /* 响应式 */
+  @media (max-width: 600px) {
+    .cover { padding: 40px 16px 36px; }
+    .cover h1 { font-size: 26px; }
+    .toc { margin: -20px 12px 0; padding: 20px; }
+    .toc-list { grid-template-columns: 1fr; }
+    .section { padding: 20px 16px; margin-bottom: 12px; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 封面 ===== -->
+<div class="cover">
+  <h1>📚 小自习室</h1>
+  <p class="subtitle">中小学生在线学习平台 · 学生使用说明</p>
+  <span class="version">v2.0 · 2026年3月</span>
+</div>
+
+<!-- ===== 目录 ===== -->
+<div class="toc">
+  <h2>📑 目录</h2>
+  <ul class="toc-list">
+    <li><a href="#s1"><span class="num">1</span> 快速开始</a></li>
+    <li><a href="#s2"><span class="num">2</span> 学习总览</a></li>
+    <li><a href="#s3"><span class="num">3</span> 我的科目</a></li>
+    <li><a href="#s4"><span class="num">4</span> 费曼笔记</a></li>
+    <li><a href="#s5"><span class="num">5</span> 今日复习</a></li>
+    <li><a href="#s6"><span class="num">6</span> 题库练习</a></li>
+    <li><a href="#s7"><span class="num">7</span> 错题本</a></li>
+    <li><a href="#s8"><span class="num">8</span> 模拟考试</a></li>
+    <li><a href="#s9"><span class="num">9</span> 学习报告</a></li>
+    <li><a href="#s10"><span class="num">10</span> 学习等级</a></li>
+    <li><a href="#s11"><span class="num">11</span> 学习路径</a></li>
+    <li><a href="#s12"><span class="num">12</span> 荣誉殿堂</a></li>
+    <li><a href="#s13"><span class="num">13</span> 社区互动</a></li>
+    <li><a href="#s14"><span class="num">14</span> 个人中心</a></li>
+    <li><a href="#s15"><span class="num">15</span> 护眼模式</a></li>
+    <li><a href="#s16"><span class="num">16</span> 常见问题</a></li>
+  </ul>
+</div>
+
+<!-- ===== 主内容 ===== -->
+<div class="main">
+
+<!-- 1. 快速开始 -->
+<div class="section" id="s1">
+  <h2><span class="emoji">🚀</span> 1. 快速开始</h2>
+  <h3>1.1 登录系统</h3>
+  <p>打开浏览器，访问学校提供的网址，在登录页面输入你的<strong>用户名</strong>和<strong>密码</strong>即可登录。</p>
+  <div class="tip tip-orange">
+    <strong>忘记密码？</strong>联系老师或管理员帮你重置密码。
+  </div>
+
+  <h3>1.2 首次登录引导</h3>
+  <p>第一次登录时，系统会弹出4步引导向导：</p>
+  <ol>
+    <li><strong>设置基本信息</strong>：选择年级和学期</li>
+    <li><strong>学习偏好</strong>：选择每天计划学习时长</li>
+    <li><strong>功能介绍</strong>：了解平台核心功能</li>
+    <li><strong>开始学习</strong>：引导完成后进入学习总览</li>
+  </ol>
+
+  <h3>1.3 界面布局</h3>
+  <p>登录后你会看到左侧<strong>导航栏</strong>和右侧<strong>内容区</strong>。导航栏分四个区域：</p>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="icon">📚</div>
+      <div class="name">学习</div>
+      <div class="desc">总览、科目、笔记、复习、报告</div>
+    </div>
+    <div class="feature-card">
+      <div class="icon">✏️</div>
+      <div class="name">练习</div>
+      <div class="desc">题库、统计、错题、考试</div>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🏆</div>
+      <div class="name">激励</div>
+      <div class="desc">等级、路径、荣誉、个人中心</div>
+    </div>
+    <div class="feature-card">
+      <div class="icon">💬</div>
+      <div class="name">社区</div>
+      <div class="desc">话题广场、消息通知</div>
+    </div>
+  </div>
+
+  <h3>1.4 手机/平板访问</h3>
+  <p>用手机或平板浏览器输入与电脑相同的网址即可访问。界面会自动适配移动端。</p>
+  <div class="tip tip-blue">
+    <strong>手机端操作：</strong>点击左上角菜单图标 ☰ 展开/收起侧边栏导航。
+  </div>
+</div>
+
+<!-- 2. 学习总览 -->
+<div class="section" id="s2">
+  <h2><span class="emoji">📊</span> 2. 学习总览</h2>
+  <p>学习总览是你的"首页"，汇总了最重要的学习信息。</p>
+  <h3>核心功能</h3>
+  <ul>
+    <li><strong>每日打卡</strong>：点击"打卡"按钮记录今天的学习（获得积分和经验）</li>
+    <li><strong>待复习数量</strong>：显示今天需要复习的知识点和错题数量</li>
+    <li><strong>薄弱知识点</strong>：按科目显示你最需要加强的TOP5知识点</li>
+    <li><strong>每日任务推荐</strong>：系统智能推荐今天应该做什么</li>
+    <li><strong>学习日历</strong>：查看本月每天的学习活动（鼠标悬停查看详情）</li>
+    <li><strong>快捷入口</strong>：一键跳转到费曼笔记、题库练习等常用功能</li>
+  </ul>
+  <div class="tip tip-green">
+    <strong>建议：</strong>每天登录后先在学习总览打卡，再根据推荐任务开始学习。
+  </div>
+</div>
+
+<!-- 3. 我的科目 -->
+<div class="section" id="s3">
+  <h2><span class="emoji">📖</span> 3. 我的科目</h2>
+  <p>这里展示了你正在学习的所有科目，点击科目可以查看该科目的知识点列表。</p>
+  <h3>知识点浏览</h3>
+  <ul>
+    <li><strong>筛选</strong>：可以按年级、学期筛选知识点</li>
+    <li><strong>搜索</strong>：输入关键词快速查找知识点</li>
+    <li><strong>拖拽排序</strong>：长按知识点可以拖动调整学习顺序</li>
+    <li><strong>费曼学习</strong>：点击知识点右侧按钮直接开始费曼笔记</li>
+  </ul>
+  <div class="tip tip-blue">
+    <strong>小技巧：</strong>把需要重点学习的知识点拖到前面，方便快速找到。
+  </div>
+</div>
+
+<!-- 4. 费曼笔记 -->
+<div class="section" id="s4">
+  <h2><span class="emoji">✍️</span> 4. 费曼笔记</h2>
+  <p>费曼学习法——用"教别人"的方式来学习，是最有效的学习方法之一。</p>
+  <h3>使用步骤</h3>
+  <div class="flow">
+    <div class="flow-step">① 选择知识点</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">② 看内容</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">③ 关掉默写</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">④ 对比纠错</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">⑤ 提交</div>
+  </div>
+  <ol>
+    <li><strong>选择知识点</strong>：从科目下拉菜单中选择要学习的知识点</li>
+    <li><strong>阅读理解</strong>：仔细阅读知识点内容，充分理解</li>
+    <li><strong>关闭内容</strong>：点击"开始默写"按钮，知识点内容会被隐藏</li>
+    <li><strong>默写回忆</strong>：用自己的话把知识点写出来（支持语音输入）</li>
+    <li><strong>对比检查</strong>：点击"对比"查看标准内容，找出差距</li>
+    <li><strong>提交保存</strong>：提交后系统会自动生成复习计划</li>
+  </ol>
+
+  <h3>特殊功能</h3>
+  <ul>
+    <li><strong>语音输入</strong>：点击麦克风按钮，可以用语音代替打字</li>
+    <li><strong>数学公式</strong>：点击"公式"按钮，可以插入数学符号和公式（如分数、根号、方程组）</li>
+    <li><strong>历史记录</strong>：可以查看之前的费曼笔记学习记录</li>
+  </ul>
+  <div class="tip tip-green">
+    <strong>核心原则：</strong>一定要先关掉内容再默写！如果看着内容抄，就失去了费曼学习法的效果。
+  </div>
+</div>
+
+<!-- 5. 今日复习 -->
+<div class="section" id="s5">
+  <h2><span class="emoji">⏰</span> 5. 今日复习</h2>
+  <p>系统基于<strong>艾宾浩斯遗忘曲线</strong>自动安排复习计划，让你在即将遗忘时及时巩固。</p>
+  <h3>复习间隔</h3>
+  <div class="flow">
+    <div class="flow-step">第1天</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">第3天</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">第7天</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">第15天</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">第30天</div>
+  </div>
+
+  <h3>两种复习类型</h3>
+  <ul>
+    <li><strong>知识点复习</strong>：复习之前用费曼笔记学过的知识点
+      <ul>
+        <li>先在脑海中回忆（可以用语音说出来）</li>
+        <li>点击"查看知识点内容"对比答案</li>
+        <li>选择掌握程度：完全忘了 / 有点模糊 / 记住了</li>
+      </ul>
+    </li>
+    <li><strong>错题复习</strong>：复习之前做错的题目（左边红色标记）
+      <ul>
+        <li>查看题目和你的错误答案</li>
+        <li>查看解析理解正确做法</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>掌握程度选择说明</h3>
+  <table class="level-table">
+    <tr><th>选项</th><th>含义</th><th>下次复习</th></tr>
+    <tr><td>😰 完全忘了</td><td>完全回忆不起来</td><td>明天再复习一次</td></tr>
+    <tr><td>😐 有点模糊</td><td>记得一部分</td><td>3天后复习</td></tr>
+    <tr><td>😊 记住了</td><td>能完整回忆</td><td>按计划延长间隔</td></tr>
+  </table>
+  <div class="tip tip-orange">
+    <strong>诚信提醒：</strong>请认真评估自己的掌握程度，不要为了"好看"而选择"记住了"。诚实评估才能让系统给你安排最合适的复习节奏。
+  </div>
+</div>
+
+<!-- 6. 题库练习 -->
+<div class="section" id="s6">
+  <h2><span class="emoji">📝</span> 6. 题库练习</h2>
+  <p>通过做题来检验和巩固知识掌握情况。</p>
+  <h3>开始练习</h3>
+  <ol>
+    <li><strong>选择科目</strong>：从下拉菜单选择要练习的科目</li>
+    <li><strong>选择模式</strong>：
+      <ul>
+        <li><strong>普通模式</strong>：直接答题，提交后查看结果</li>
+        <li><strong>讲解模式</strong>：每题答完后立即显示解析，适合学习新知识</li>
+        <li><strong>限时模式</strong>：每题有时间限制，模拟考试压力</li>
+        <li><strong>智能难度</strong>：根据你的表现自动调整题目难度</li>
+      </ul>
+    </li>
+    <li><strong>筛选知识点</strong>：可以选择特定知识点来针对性练习</li>
+    <li><strong>答题</strong>：选择答案后点击"下一题"</li>
+    <li><strong>提交</strong>：答完所有题后提交，查看成绩和解析</li>
+  </ol>
+
+  <h3>支持的题型</h3>
+  <ul>
+    <li><strong>单选题</strong>：从4个选项中选1个正确答案</li>
+    <li><strong>多选题</strong>：从选项中选多个正确答案</li>
+    <li><strong>判断题</strong>：判断对或错</li>
+    <li><strong>填空题</strong>：输入正确答案</li>
+    <li><strong>计算题</strong>：输入计算结果</li>
+  </ul>
+
+  <h3>练习统计</h3>
+  <p>在"练习统计"页面可以查看：</p>
+  <ul>
+    <li>各科目正确率趋势图</li>
+    <li>做题数量统计</li>
+    <li>薄弱知识点分析</li>
+  </ul>
+</div>
+
+<!-- 7. 错题本 -->
+<div class="section" id="s7">
+  <h2><span class="emoji">❌</span> 7. 错题本</h2>
+  <p>做错的题会自动收录到错题本，方便你针对性地复习。</p>
+  <h3>错题管理</h3>
+  <ul>
+    <li><strong>查看错题</strong>：按科目分组查看，点击科目标题展开/收起</li>
+    <li><strong>添加错题</strong>：点击"添加错题"按钮手动录入
+      <ul>
+        <li>选择科目和知识点（支持多个知识点标注）</li>
+        <li>输入题目内容（支持数学公式和图片）</li>
+        <li>输入你的错误答案和解析</li>
+        <li>如果知识点列表中没有需要的，可以点"+"号直接创建新知识点</li>
+      </ul>
+    </li>
+    <li><strong>重做错题</strong>：点击错题进入重做模式，检验是否已经掌握</li>
+    <li><strong>标记掌握</strong>：确认已掌握后标记为"已掌握"，不再出现在复习计划中</li>
+    <li><strong>错题统计</strong>：环形图展示各科目错题分布</li>
+  </ul>
+  <div class="tip tip-green">
+    <strong>最佳实践：</strong>每周末花20分钟把本周错题重做一遍，做对的标记为"已掌握"，持续一个月你会发现错题越来越少！
+  </div>
+</div>
+
+<!-- 8. 模拟考试 -->
+<div class="section" id="s8">
+  <h2><span class="emoji">📋</span> 8. 模拟考试</h2>
+  <p>老师会发布模拟考试，你可以在这里查看和参加考试。</p>
+  <h3>考试流程</h3>
+  <ol>
+    <li><strong>查看考试列表</strong>：可以看到所有可参加的考试</li>
+    <li><strong>进入考试</strong>：点击"开始考试"，注意考试时间限制</li>
+    <li><strong>答题</strong>：注意题目导航栏，可以跳转已答/未答题目</li>
+    <li><strong>交卷</strong>：答完后点击"交卷"，或时间到自动交卷</li>
+    <li><strong>查看结果</strong>：交卷后立即查看成绩、正确率和每题解析</li>
+  </ol>
+  <div class="tip tip-red">
+    <strong>注意：</strong>考试一旦开始请注意时间，超时会自动交卷！考试进行中不要刷新页面。
+  </div>
+</div>
+
+<!-- 9. 学习报告 -->
+<div class="section" id="s9">
+  <h2><span class="emoji">📈</span> 9. 学习报告</h2>
+  <p>全面了解自己的学习状况，每周自动生成学习报告。</p>
+  <h3>报告内容</h3>
+  <ul>
+    <li><strong>综合评分</strong>：0-100分，综合考虑正确率、学习时长、复习完成率、打卡天数</li>
+    <li><strong>科目分析</strong>：各科目的学习情况对比</li>
+    <li><strong>每日趋势</strong>：本周每天的学习数据趋势</li>
+    <li><strong>进步最大知识点</strong>：进步最明显的知识点</li>
+    <li><strong>需关注知识点</strong>：需要重点加强的知识点</li>
+    <li><strong>成就解锁</strong>：本周获得的新成就</li>
+    <li><strong>智能建议</strong>：基于你的数据给出个性化学习建议</li>
+  </ul>
+  <div class="tip tip-blue">
+    <strong>导出报告：</strong>点击右上角"导出PDF"按钮，可以把学习报告下载保存或打印给家长看。
+  </div>
+</div>
+
+<!-- 10. 学习等级 -->
+<div class="section" id="s10">
+  <h2><span class="emoji">🏅</span> 10. 学习等级</h2>
+  <p>学习越多，等级越高！通过学习获得经验值来升级。</p>
+  <h3>如何获得经验值</h3>
+  <table class="level-table">
+    <tr><th>行为</th><th>经验值</th></tr>
+    <tr><td>每日打卡</td><td>+10</td></tr>
+    <tr><td>完成费曼笔记</td><td>+20</td></tr>
+    <tr><td>完成一次复习</td><td>+5</td></tr>
+    <tr><td>完成一套练习题</td><td>+15</td></tr>
+    <tr><td>错题重做正确</td><td>+10</td></tr>
+    <tr><td>完成模拟考试</td><td>+30</td></tr>
+  </table>
+
+  <h3>等级一览</h3>
+  <table class="level-table">
+    <tr><th>等级</th><th>名称</th><th>所需经验</th></tr>
+    <tr><td>1</td><td>🌱 学习萌新</td><td>0</td></tr>
+    <tr><td>2</td><td>📘 学徒书生</td><td>100</td></tr>
+    <tr><td>3</td><td>📗 知识探索者</td><td>300</td></tr>
+    <tr><td>4</td><td>🔭 学海航者</td><td>600</td></tr>
+    <tr><td>5</td><td>💡 求知先锋</td><td>1000</td></tr>
+    <tr><td>6</td><td>⚔️ 知识勇士</td><td>1500</td></tr>
+    <tr><td>7</td><td>🧠 智慧学者</td><td>2500</td></tr>
+    <tr><td>8</td><td>👑 状元之路</td><td>4000</td></tr>
+    <tr><td>9</td><td>🌟 学海星辰</td><td>6000</td></tr>
+    <tr><td>10</td><td>🎓 学神降临</td><td>10000</td></tr>
+  </table>
+</div>
+
+<!-- 11. 学习路径 -->
+<div class="section" id="s11">
+  <h2><span class="emoji">🗺️</span> 11. 学习路径</h2>
+  <p>系统为你规划好知识点的学习顺序，告诉你应该先学什么、再学什么。</p>
+  <h3>路径说明</h3>
+  <ul>
+    <li><strong>前置知识</strong>：某些知识点需要先学会基础内容才能学习</li>
+    <li><strong>解锁条件</strong>：完成前置知识的学习后，后续知识点会自动解锁</li>
+    <li><strong>学习进度</strong>：可以看到每条路径的完成百分比</li>
+  </ul>
+  <div class="tip tip-green">
+    <strong>建议：</strong>按照学习路径的顺序学习，不要跳过前置知识。基础不牢，地动山摇！
+  </div>
+</div>
+
+<!-- 12. 荣誉殿堂 -->
+<div class="section" id="s12">
+  <h2><span class="emoji">🏆</span> 12. 荣誉殿堂</h2>
+  <p>展示你的成就和排名，和同学们互相激励！</p>
+  <h3>排行榜</h3>
+  <ul>
+    <li><strong>综合排行</strong>：根据经验值排名</li>
+    <li><strong>本周排行</strong>：只看本周的表现</li>
+    <li><strong>进步之星</strong>：进步最快的同学</li>
+  </ul>
+  <h3>成就墙</h3>
+  <ul>
+    <li>系统会自动检测你的学习行为并颁发成就</li>
+    <li>例如：连续打卡7天、做题正确率90%、完成50次费曼笔记等</li>
+    <li>已获得的成就会在成就墙展示</li>
+  </ul>
+</div>
+
+<!-- 13. 社区互动 -->
+<div class="section" id="s13">
+  <h2><span class="emoji">💬</span> 13. 社区互动</h2>
+  <p>在话题广场和同学们交流学习心得，互相帮助。</p>
+  <h3>话题广场</h3>
+  <ul>
+    <li><strong>浏览帖子</strong>：查看同学们发布的学习经验、问题讨论</li>
+    <li><strong>发布帖子</strong>：分享你的学习心得或提出问题</li>
+    <li><strong>点赞评论</strong>：给好帖子点赞，在评论区互动</li>
+  </ul>
+  <h3>我的消息</h3>
+  <ul>
+    <li>查看收到的评论、点赞等通知</li>
+    <li>有新消息时导航栏"我的消息"会显示红色角标</li>
+  </ul>
+  <div class="tip tip-orange">
+    <strong>社区规范：</strong>请文明发言，互相尊重。遇到问题优先在学习中解决，社区是交流补充。
+  </div>
+</div>
+
+<!-- 14. 个人中心 -->
+<div class="section" id="s14">
+  <h2><span class="emoji">👤</span> 14. 个人中心</h2>
+  <p>管理你的个人信息和学习偏好。</p>
+  <h3>设置选项</h3>
+  <ul>
+    <li><strong>基本信息</strong>：查看用户名、注册时间等</li>
+    <li><strong>学习目标</strong>：设置每日学习时长目标和每周做题数量目标</li>
+    <li><strong>目标进度</strong>：查看目标完成情况</li>
+    <li><strong>修改密码</strong>：定期修改密码保障账号安全</li>
+  </ul>
+  <div class="tip tip-blue">
+    <strong>安全提醒：</strong>请勿将账号密码告诉他人。如果发现账号异常，立即联系老师。
+  </div>
+</div>
+
+<!-- 15. 护眼模式 -->
+<div class="section" id="s15">
+  <h2><span class="emoji">🌙</span> 15. 护眼模式</h2>
+  <p>系统提供亮色/暗色两种主题，保护你的眼睛。</p>
+  <h3>切换方式</h3>
+  <ul>
+    <li><strong>侧边栏底部</strong>：点击"🌙 护眼模式"或"☀️ 亮色模式"</li>
+    <li><strong>手机端</strong>：点击顶部栏右侧的太阳/月亮图标</li>
+  </ul>
+  <div class="tip tip-green">
+    <strong>护眼建议：</strong>晚上学习时建议开启护眼模式（暗色），学习40分钟建议休息5分钟。
+  </div>
+</div>
+
+<!-- 16. 常见问题 -->
+<div class="section" id="s16">
+  <h2><span class="emoji">❓</span> 16. 常见问题</h2>
+
+  <div class="faq-item">
+    <div class="faq-q">Q：忘记密码怎么办？</div>
+    <div class="faq-a">A：联系老师或管理员帮你重置密码。管理员可以在后台一键重置。</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Q：手机怎么登录？</div>
+    <div class="faq-a">A：用手机浏览器（如Safari、Chrome）输入和电脑一样的网址即可。手机端界面会自动适配。</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Q：错题本里没有某道题，可以手动添加吗？</div>
+    <div class="faq-a">A：可以！点击"添加错题"按钮，输入题目内容、你的答案和解析即可。支持添加数学公式和图片。</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Q：费曼笔记中的数学公式怎么输入？</div>
+    <div class="faq-a">A：点击输入框下方的"公式"按钮，会弹出数学符号面板。里面有常用的数学符号、括号、分数、根号等，点击即可插入。也可以直接用LaTeX语法输入，如输入 $\frac{1}{2}$ 会显示为分数。</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Q：复习任务没完成会怎样？</div>
+    <div class="faq-a">A：没完成的复习任务会在第二天继续显示，同时新增新的复习任务。建议每天完成当天的复习，否则任务会越积越多。</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Q：语音输入怎么用？</div>
+    <div class="faq-a">A：点击麦克风按钮开始录音，对着手机/电脑说出内容，松开后系统会自动转为文字。需要在安静环境下使用效果更好。</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Q：一个错题涉及多个知识点怎么办？</div>
+    <div class="faq-a">A：添加错题时，知识点选择器支持多选。选择多个相关知识点即可。如果列表中没有需要的知识点，可以点"+"号直接创建新的。</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Q：学习报告怎么看？</div>
+    <div class="faq-a">A：点击左侧"学习报告"即可查看本周学习报告。报告包含综合评分、各科分析、薄弱知识点和建议。还可以点击"导出PDF"下载打印。</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">Q：怎么才能快速升级？</div>
+    <div class="faq-a">A：多学习！每天打卡（+10）、完成费曼笔记（+20）、做题（+15）、复习（+5）都能获得经验值。坚持学习，等级自然就上去了。</div>
+  </div>
+</div>
+
+</div><!-- end .main -->
+
+<!-- ===== 页脚 ===== -->
+<div class="footer">
+  <p>📚 小自习室 · 中小学生在线学习平台</p>
+  <p style="margin-top:4px">如有问题请联系老师或管理员</p>
+</div>
+
+</body>
+</html>

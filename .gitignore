@@ -2,7 +2,7 @@
 # 敏感配置文件 - 绝不提交到版本库
 # ============================================================
 .env
-*.env
+.env.*
 !.env.example
 
 # Python 虚拟环境
@@ -19,6 +19,33 @@ backend/uploads/
 # IDE
 .vscode/
 .idea/
+
+# 数据库文件（含用户数据，不提交）
+*.db
+*.db.orig
+
+# 备份文件
+backend/backups/
+
+# Redis 全部（含二进制和数据）
+redis/
+
+# AI 模型文件
+backend/models/
+
+# FFmpeg 二进制
+ffmpeg/
+
+# 日志文件
+*.log
+server_log.txt
+
+# 导出文件
+backend/exports/
+
+# 临时文件
+backend/temp_uploads/
+backend/test_output.txt
 
 # 前端构建产物
 frontend/dist/

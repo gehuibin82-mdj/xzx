@@ -1,0 +1,76 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\Administrator\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: D:\xiaozixi
+plugins: anyio-3.7.1, asyncio-1.3.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 26 items
+
+backend/tests/test_quiz.py::TestQuizStats::test_stats_with_auth PASSED   [  3%]
+backend/tests/test_quiz.py::TestQuizStats::test_stats_without_auth PASSED [  7%]
+backend/tests/test_quiz.py::TestQuizStats::test_stats_with_subject_filter PASSED [ 11%]
+backend/tests/test_quiz.py::TestQuizHistory::test_history_with_auth PASSED [ 15%]
+backend/tests/test_quiz.py::TestQuizHistory::test_history_without_auth PASSED [ 19%]
+backend/tests/test_quiz.py::TestQuizHistory::test_history_pagination PASSED [ 23%]
+backend/tests/test_study_room.py::TestStudyRoomStart::test_start_with_auth PASSED [ 26%]
+backend/tests/test_study_room.py::TestStudyRoomStart::test_start_without_auth PASSED [ 30%]
+backend/tests/test_study_room.py::TestStudyRoomToday::test_today_with_auth PASSED [ 34%]
+backend/tests/test_study_room.py::TestStudyRoomToday::test_today_without_auth PASSED [ 38%]
+backend/tests/test_question.py::TestQuestionList::test_list_with_admin PASSED [ 42%]
+backend/tests/test_question.py::TestQuestionList::test_list_without_auth PASSED [ 46%]
+backend/tests/test_question.py::TestQuestionList::test_list_with_auth PASSED [ 50%]
+backend/tests/test_question.py::TestQuestionCreate::test_create_without_auth PASSED [ 53%]
+backend/tests/test_admin_stats.py::TestAdminStatsOverview::test_overview_with_admin PASSED [ 57%]
+backend/tests/test_admin_stats.py::TestAdminStatsOverview::test_overview_with_student PASSED [ 61%]
+backend/tests/test_admin_stats.py::TestAdminStatsOverview::test_overview_without_auth PASSED [ 65%]
+backend/tests/test_admin_stats.py::TestAdminStatsActivity::test_activity_trend_with_admin PASSED [ 69%]
+backend/tests/test_admin_stats.py::TestAdminStatsActivity::test_activity_trend_without_auth PASSED [ 73%]
+backend/tests/test_activity.py::TestActivityRecord::test_record_with_auth PASSED [ 76%]
+backend/tests/test_activity.py::TestActivityRecord::test_record_without_auth PASSED [ 80%]
+backend/tests/test_activity.py::TestActivityStreak::test_streak_with_auth PASSED [ 84%]
+backend/tests/test_activity.py::TestActivityStreak::test_streak_without_auth PASSED [ 88%]
+backend/tests/test_parent.py::TestParentChildren::test_children_without_auth PASSED [ 92%]
+backend/tests/test_parent.py::TestParentChildren::test_children_with_student PASSED [ 96%]
+backend/tests/test_parent.py::TestParentChildren::test_children_with_admin PASSED [100%]
+
+============================== warnings summary ===============================
+C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\formparsers.py:10
+  C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\starlette\formparsers.py:10: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+backend/tests/test_quiz.py::TestQuizStats::test_stats_with_auth
+  d:\xiaozixi\backend\database.py:94: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+backend/tests/test_quiz.py::TestQuizStats::test_stats_with_auth
+  d:\xiaozixi\backend\parent_api.py:145: DeprecationWarning: `regex` has been deprecated, please use `pattern` instead
+    type: str = Query("weekly", regex="^(weekly|monthly)$"),
+
+backend/tests/test_quiz.py::TestQuizStats::test_stats_with_auth
+  d:\xiaozixi\backend\community_api.py:61: DeprecationWarning: `regex` has been deprecated, please use `pattern` instead
+    sort: str = Query("latest", regex="^(latest|hot)$"),
+
+backend/tests/test_quiz.py::TestQuizStats::test_stats_with_auth
+  C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpx\_client.py:690: DeprecationWarning: The 'app' shortcut is now deprecated. Use the explicit style 'transport=WSGITransport(app=...)' instead.
+    warnings.warn(message, DeprecationWarning)
+
+backend/tests/test_quiz.py: 4 warnings
+backend/tests/test_study_room.py: 2 warnings
+backend/tests/test_question.py: 2 warnings
+backend/tests/test_admin_stats.py: 3 warnings
+backend/tests/test_activity.py: 2 warnings
+backend/tests/test_parent.py: 2 warnings
+  d:\xiaozixi\backend\auth.py:98: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    expire = datetime.utcnow() + timedelta(hours=JWT_EXPIRE_HOURS)
+
+backend/tests/test_quiz.py: 8 warnings
+backend/tests/test_study_room.py: 4 warnings
+backend/tests/test_question.py: 4 warnings
+backend/tests/test_admin_stats.py: 6 warnings
+backend/tests/test_activity.py: 4 warnings
+backend/tests/test_parent.py: 4 warnings
+  C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\site-packages\jose\jwt.py:311: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now = timegm(datetime.utcnow().utctimetuple())
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 26 passed, 50 warnings in 19.31s =======================

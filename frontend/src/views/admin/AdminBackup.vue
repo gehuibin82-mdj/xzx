@@ -59,7 +59,7 @@
     </el-card>
 
     <!-- 创建备份对话框 -->
-    <el-dialog v-model="createDialogVisible" title="创建备份" width="500px">
+    <el-dialog v-model="createDialogVisible" title="创建备份" :width="isMobile ? '95%' : '500px'" :fullscreen="isMobile">
       <el-form :model="backupForm" label-width="100px">
         <el-form-item label="备份内容">
           <el-checkbox v-model="backupForm.include_users">包含用户账号</el-checkbox>
@@ -82,7 +82,7 @@
     </el-dialog>
 
     <!-- 导入数据对话框 -->
-    <el-dialog v-model="importDialogVisible" title="导入数据" width="500px">
+    <el-dialog v-model="importDialogVisible" title="导入数据" :width="isMobile ? '95%' : '500px'" :fullscreen="isMobile">
       <el-form label-width="100px">
         <el-form-item label="选择文件">
           <el-upload
@@ -100,8 +100,8 @@
         </el-form-item>
         <el-form-item label="导入模式">
           <el-radio-group v-model="importMode">
-            <el-radio label="merge">合并（追加到现有数据）</el-radio>
-            <el-radio label="replace">替换（先清空再导入）</el-radio>
+            <el-radio value="merge">合并（追加到现有数据）</el-radio>
+            <el-radio value="replace">替换（先清空再导入）</el-radio>
           </el-radio-group>
           <div class="form-tip">建议使用"合并"模式，"替换"会清空现有数据</div>
         </el-form-item>
@@ -117,7 +117,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { FolderAdd, Upload, Download, Delete, Refresh, Document } from '@element-plus/icons-vue'
 import { createBackup, listBackups, downloadBackup, deleteBackup, importBackup, backupSqlite } from '@/api'
@@ -132,13 +132,22 @@ const selectedFile = ref(null)
 const uploadRef = ref(null)
 const importMode = ref('merge')
 
+// 响应式检测
+const isMobile = ref(window.innerWidth < 768)
+function checkMobile() { isMobile.value = window.innerWidth < 768 }
+
 const backupForm = ref({
   include_users: true,
   include_study_data: true
 })
 
 onMounted(() => {
+  window.addEventListener('resize', checkMobile)
   loadBackups()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', checkMobile)
 })
 
 function formatTime(isoString) {
@@ -153,7 +162,7 @@ async function loadBackups() {
     const res = await listBackups()
     backups.value = res.backups || []
   } catch (e) {
-    console.error('加载备份列表失败', e)
+    ElMessage.error('加载备份列表失败')
   } finally {
     loading.value = false
   }
@@ -175,7 +184,7 @@ async function handleCreateBackup() {
     createDialogVisible.value = false
     loadBackups()
   } catch (e) {
-    console.error('创建备份失败', e)
+    ElMessage.error('创建备份失败')
   } finally {
     creating.value = false
   }
@@ -187,7 +196,7 @@ async function backupSqliteDb() {
     ElMessage.success('数据库备份成功: ' + res.filepath)
     loadBackups()
   } catch (e) {
-    console.error('数据库备份失败', e)
+    ElMessage.error('数据库备份失败')
   }
 }
 
@@ -227,7 +236,7 @@ async function handleImport() {
     }
     importDialogVisible.value = false
   } catch (e) {
-    console.error('导入失败', e)
+    ElMessage.error('导入失败')
   } finally {
     importing.value = false
   }
@@ -248,7 +257,7 @@ async function handleDownload(row) {
     window.URL.revokeObjectURL(url)
     ElMessage.success('下载成功')
   } catch (e) {
-    console.error('下载失败', e)
+    ElMessage.error('下载失败')
   }
 }
 
@@ -262,7 +271,7 @@ async function handleDelete(row) {
     loadBackups()
   } catch (e) {
     if (e !== 'cancel') {
-      console.error('删除失败', e)
+      ElMessage.error('删除失败')
     }
   }
 }
@@ -313,5 +322,14 @@ async function handleDelete(row) {
   color: #909399;
   font-size: 12px;
   margin-top: 8px;
+}
+
+/* ===== 移动端响应式适配 ===== */
+@media (max-width: 768px) {
+  .backup-page { padding: 12px !important; }
+  .action-buttons { flex-direction: column; gap: 8px; }
+  .action-buttons .el-button { width: 100%; }
+  .el-table { font-size: 13px; }
+  .el-table :deep(th), .el-table :deep(td) { padding-left: 6px !important; padding-right: 6px !important; }
 }
 </style>

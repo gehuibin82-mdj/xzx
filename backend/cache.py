@@ -5,7 +5,6 @@
 
 import json
 import logging
-import hashlib
 from functools import wraps
 from typing import Optional, Callable, Any, TYPE_CHECKING
 from datetime import datetime
@@ -26,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 def get_redis_client() -> Optional['redis.Redis']:
     """
-    获取 Redis 连接，从 settings 读取配置
+    获取 Redis 连接，支持环境变量配置
     REDIS_URL=redis://[:password]@host:port/db
     """
     if not REDIS_AVAILABLE:
@@ -34,9 +33,7 @@ def get_redis_client() -> Optional['redis.Redis']:
         return None
     
     try:
-        # 从 settings 读取 Redis URL
-        from config import settings
-        redis_url = settings.REDIS_URL
+        redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
         client = redis.from_url(redis_url, decode_responses=True)
         # 测试连接
         client.ping()
@@ -196,7 +193,6 @@ def _generate_cache_key(
     """
     生成缓存 key
     key 格式: cache:{prefix}:{func_name}:{args_hash}:{kwargs_hash}
-    使用 hashlib.md5 生成稳定的哈希值，避免 Python hash() 的随机化问题
     """
     # 过滤掉 Session, Request 等不可 JSON 序列化的对象
     safe_args = []
@@ -209,12 +205,7 @@ def _generate_cache_key(
     try:
         args_str = json.dumps(safe_args, default=str, sort_keys=True)
         kwargs_str = json.dumps(safe_kwargs, default=str, sort_keys=True)
-        
-        # 使用 MD5 生成稳定的哈希值
-        args_hash = hashlib.md5(args_str.encode('utf-8')).hexdigest()[:16]
-        kwargs_hash = hashlib.md5(kwargs_str.encode('utf-8')).hexdigest()[:16]
-        
-        key = f"cache:{prefix}:{func_name}:{args_hash}:{kwargs_hash}"
+        key = f"cache:{prefix}:{func_name}:{hash(args_str)}:{hash(kwargs_str)}"
         return key
     except Exception as e:
         logger.error(f"❌ 生成缓存 key 失败: {e}")

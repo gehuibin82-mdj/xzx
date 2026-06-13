@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.git/
+*.md
+.env
+.env.*
+playwright.config.js
+e2e/
+tests/

@@ -1,0 +1,129 @@
+/* ===================================
+   小自习室 - 全局主题变量
+   亮色（默认）+ 深色（护眼模式）
+   =================================== */
+
+/* 亮色主题（默认） */
+:root {
+  --bg-page: #f5f7ff;
+  --bg-card: #ffffff;
+  --bg-sidebar: #2d5a27;
+  --bg-sidebar-hover: rgba(103, 194, 58, 0.3);
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-hint: #999999;
+  --text-sidebar: #c8e6c9;
+  --text-sidebar-active: #ffffff;
+  --text-sidebar-label: rgba(255,255,255,0.45);
+  --border-color: #e0e0e0;
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.08);
+  --tag-selected-bg: #E8F5E9;
+  --tag-selected-border: #2d5a27;
+  --option-hover: #f0f7f0;
+  --progress-bg: #e0e0e0;
+  --skeleton-color: #e0e0e0;
+  --skeleton-to: #f5f5f5;
+}
+
+/* 深色主题（护眼模式） */
+html.dark {
+  --bg-page: #1a1a2e;
+  --bg-card: #16213e;
+  --bg-sidebar: #0f3460;
+  --bg-sidebar-hover: rgba(79, 172, 254, 0.3);
+  --text-primary: #e0e0e0;
+  --text-secondary: #b0b0b0;
+  --text-hint: #808080;
+  --text-sidebar: #b0d4f1;
+  --text-sidebar-active: #ffffff;
+  --text-sidebar-label: rgba(255,255,255,0.45);
+  --border-color: #2a2a4a;
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.3);
+  --tag-selected-bg: rgba(79, 172, 254, 0.15);
+  --tag-selected-border: #4A90D9;
+  --option-hover: rgba(79, 172, 254, 0.1);
+  --progress-bg: #2a2a4a;
+  --skeleton-color: #2a2a4a;
+  --skeleton-to: #3a3a5a;
+}
+
+/* Element Plus 暗色模式覆盖 */
+html.dark .el-card {
+  --el-card-bg-color: var(--bg-card);
+  --el-card-border-color: var(--border-color);
+}
+html.dark .el-dialog {
+  --el-dialog-bg-color: var(--bg-card);
+}
+html.dark .el-input__wrapper {
+  background-color: var(--bg-card);
+  box-shadow: 0 0 0 1px var(--border-color) inset;
+}
+html.dark .el-select__wrapper {
+  background-color: var(--bg-card);
+  box-shadow: 0 0 0 1px var(--border-color) inset;
+}
+html.dark .el-menu {
+  border-right: none;
+}
+html.dark .el-table {
+  --el-table-bg-color: var(--bg-card);
+  --el-table-tr-bg-color: var(--bg-card);
+  --el-table-header-bg-color: rgba(255,255,255,0.05);
+  --el-table-row-hover-bg-color: rgba(255,255,255,0.05);
+  --el-table-border-color: var(--border-color);
+  --el-table-text-color: var(--text-primary);
+  --el-table-header-text-color: var(--text-secondary);
+}
+html.dark .el-form-item__label {
+  color: var(--text-secondary);
+}
+html.dark .el-tag {
+  --el-tag-bg-color: rgba(255,255,255,0.08);
+  --el-tag-border-color: var(--border-color);
+  --el-tag-text-color: var(--text-primary);
+}
+html.dark .el-button--default {
+  --el-button-bg-color: var(--bg-card);
+  --el-button-border-color: var(--border-color);
+  --el-button-text-color: var(--text-primary);
+  --el-button-hover-bg-color: rgba(255,255,255,0.08);
+  --el-button-hover-border-color: var(--text-hint);
+  --el-button-hover-text-color: var(--text-primary);
+}
+html.dark .el-pagination {
+  --el-pagination-bg-color: var(--bg-card);
+  --el-pagination-text-color: var(--text-secondary);
+  --el-pagination-button-bg-color: var(--bg-card);
+  --el-pagination-hover-color: var(--text-primary);
+}
+html.dark .el-progress-bar__outer {
+  background-color: var(--progress-bg);
+}
+html.dark .el-empty__description p {
+  color: var(--text-hint);
+}
+html.dark .el-textarea__inner {
+  background-color: var(--bg-card);
+  box-shadow: 0 0 0 1px var(--border-color) inset;
+  color: var(--text-primary);
+}
+html.dark .el-input__inner {
+  color: var(--text-primary);
+}
+html.dark .el-select-dropdown__item {
+  color: var(--text-primary);
+}
+html.dark .el-select-dropdown {
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+}
+html.dark .el-popper.is-light {
+  background: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+html.dark .el-popper.is-light .el-popper__arrow::before {
+  background: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+}

@@ -51,6 +51,7 @@
                   <el-badge
                     v-if="subjectCountMap[sub.id] !== undefined"
                     :value="subjectCountMap[sub.id]"
+                    :max="9999"
                     :type="subjectCountMap[sub.id] > 0 ? 'success' : 'info'"
                     class="kp-count"
                   />
@@ -84,36 +85,66 @@
                   v-model="searchText"
                   placeholder="搜索知识点..."
                   clearable
-                  style="width:200px"
+                  style="width:180px"
                   :prefix-icon="Search"
                 />
+                <el-select v-model="filterGrade" placeholder="年级" clearable size="small" style="width:130px">
+                  <el-option v-for="g in GRADE_OPTIONS" :key="g" :label="g" :value="g" />
+                </el-select>
+                <el-select v-model="filterSemester" placeholder="学期" clearable size="small" style="width:100px">
+                  <el-option v-for="s in SEMESTER_OPTIONS" :key="s" :label="s" :value="s" />
+                </el-select>
                 <el-button size="small" @click="saveOrder" :disabled="!orderChanged" type="warning">
                   <el-icon><Rank /></el-icon> 保存排序
                 </el-button>
+                <el-popconfirm title="确定删除选中的记录吗？" @confirm="batchRemove">
+                  <template #reference>
+                    <el-button size="small" type="danger" :disabled="!selectedRows.length">
+                      批量删除 ({{ selectedRows.length }})
+                    </el-button>
+                  </template>
+                </el-popconfirm>
               </div>
             </div>
           </template>
 
-          <el-table ref="tableRef" :data="filteredPoints" stripe border max-height="580" 
+          <el-table ref="tableRef" :data="paginatedPoints" stripe border max-height="580" 
             @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="40" />
             <el-table-column label="排序" width="60" align="center">
               <template #default="{ row, $index }">
                 <div class="drag-handle">
                   <el-icon class="drag-icon"><Rank /></el-icon>
-                  <span class="order-num">{{ $index + 1 }}</span>
+                  <span class="order-num">{{ (currentPage - 1) * pageSize + $index + 1 }}</span>
                 </div>
               </template>
             </el-table-column>
             <el-table-column type="index" label="#" width="50" />
-            <el-table-column prop="title" label="知识点标题" width="200" show-overflow-tooltip />
+            <el-table-column prop="title" label="知识点标题" width="180" show-overflow-tooltip />
             <el-table-column prop="content" label="内容" show-overflow-tooltip />
-            <el-table-column prop="difficulty" label="难度" width="120">
+            <el-table-column prop="grade" label="年级" width="100" show-overflow-tooltip />
+            <el-table-column prop="difficulty" label="难度" width="100">
               <template #default="{ row }">
                 <el-rate v-model="row.difficulty" disabled :max="5" size="small" />
               </template>
             </el-table-column>
-            <el-table-column prop="tags" label="标签" width="120" show-overflow-tooltip />
+            <el-table-column prop="tags" label="标签" width="100" show-overflow-tooltip />
+            <el-table-column label="附件" width="120">
+              <template #default="{ row }">
+                <div v-if="row.file_name" style="display:flex; align-items:center; gap:4px; flex-wrap:wrap">
+                  <el-tag size="small" type="info">{{ row.file_type?.toUpperCase() }}</el-tag>
+                  <el-button size="small" type="primary" link @click="previewFile(row)">
+                    <el-icon><View /></el-icon>
+                  </el-button>
+                </div>
+                <span v-else style="color:#c0c4cc">无</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="created_at" label="创建时间" width="110">
+              <template #default="{ row }">
+                {{ formatDate(row.created_at) }}
+              </template>
+            </el-table-column>
             <el-table-column label="操作" width="130">
               <template #default="{ row }">
                 <el-button size="small" @click="openEdit(row)">编辑</el-button>
@@ -131,21 +162,47 @@
             <el-icon><InfoFilled /></el-icon>
             提示：点击并按住左侧排序图标可上下拖动调整顺序，调整后请点击"保存排序"按钮
           </div>
+
+          <div class="pagination-wrap">
+            <el-pagination
+              v-model:current-page="currentPage"
+              :page-size="pageSize"
+              :total="filteredPoints.length"
+              layout="total, sizes, prev, pager, next, jumper"
+              :page-sizes="[10, 20, 50, 100]"
+              background
+              size="small"
+              style="justify-content: flex-end"
+            />
+          </div>
         </el-card>
       </el-col>
     </el-row>
 
     <!-- 添加/编辑对话框 -->
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑知识点' : '添加知识点'" width="580px">
-      <el-form :model="form" label-width="80px">
+    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑知识点' : '添加知识点'" :width="isMobile ? '96%' : '500px'" class="knowledge-dialog" :fullscreen="isMobile">
+      <el-form :model="form" label-width="90px">
         <el-form-item label="所属科目">
           <span class="kp-name-text">{{ currentStageName }} — {{ currentSubjectName }}</span>
         </el-form-item>
         <el-form-item label="标题">
           <el-input v-model="form.title" placeholder="知识点标题..." />
         </el-form-item>
-        <el-form-item label="内容">
-          <el-input v-model="form.content" type="textarea" :rows="7" placeholder="知识点详细内容..." />
+        <el-form-item label="内容描述">
+          <el-input v-model="form.description" type="textarea" :rows="3" placeholder="资料详细描述（可选）" />
+        </el-form-item>
+        <el-form-item label="详细内容">
+          <el-input v-model="form.content" type="textarea" :rows="5" placeholder="知识点详细内容..." />
+        </el-form-item>
+        <el-form-item label="年级学期">
+          <div style="display:flex; gap:8px; width:100%">
+            <el-select v-model="form.grade" placeholder="选择年级" clearable style="flex:1">
+              <el-option v-for="g in GRADE_OPTIONS" :key="g" :label="g" :value="g" />
+            </el-select>
+            <el-select v-model="form.semester" placeholder="学期" clearable style="width:100px">
+              <el-option v-for="s in SEMESTER_OPTIONS" :key="s" :label="s" :value="s" />
+            </el-select>
+          </div>
         </el-form-item>
         <el-form-item label="难度">
           <el-rate v-model="form.difficulty" :max="5" show-text :texts="['非常简单','简单','中等','较难','很难']" />
@@ -153,15 +210,40 @@
         <el-form-item label="标签">
           <el-input v-model="form.tags" placeholder="多个标签用逗号分隔（可选）" />
         </el-form-item>
+        <el-form-item label="附件文件">
+          <div v-if="form.file_url" style="width:100%">
+            <el-tag closable @close="removeFile" type="success" style="margin-bottom:8px">
+              {{ form.file_name }} ({{ formatFileSize(form.file_size) }})
+            </el-tag>
+            <div style="color:#909399; font-size:12px">点击标签右侧 × 可移除文件，重新上传</div>
+          </div>
+          <el-upload
+            v-else
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.png,.gif,.txt,.mp4"
+            :auto-upload="false"
+            :on-change="handleFileUpload"
+            :show-file-list="false"
+            :disabled="uploadingFile"
+          >
+            <el-button size="small" type="primary" :loading="uploadingFile">
+              {{ uploadingFile ? '上传中...' : '选择文件' }}
+            </el-button>
+            <template #tip>
+              <div style="color:#909399; font-size:12px; margin-top:4px">
+                支持 PDF、Word、Excel、PPT、图片等格式，最大50MB
+              </div>
+            </template>
+          </el-upload>
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="save">保存</el-button>
+        <el-button type="primary" @click="save" :loading="uploadingFile">保存</el-button>
       </template>
     </el-dialog>
 
     <!-- Excel 导入对话框 -->
-    <el-dialog v-model="showImport" title="Excel 批量导入知识点" width="600px">
+    <el-dialog v-model="showImport" title="Excel 批量导入知识点" :width="isMobile ? '96%' : '600px'" :fullscreen="isMobile">
       <el-alert type="info" :closable="false" style="margin-bottom:16px">
         <template #title>
           <div>
@@ -217,18 +299,21 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import Sortable from 'sortablejs'
 import * as XLSX from 'xlsx'
-import { Search, Rank, InfoFilled } from '@element-plus/icons-vue'
+import { Search, Rank, InfoFilled, View } from '@element-plus/icons-vue'
 import {
   getSubjectsGrouped,
   getKnowledgePoints,
   createKnowledgePoint,
   updateKnowledgePoint,
   deleteKnowledgePoint,
+  batchDeleteKnowledgePoints,
   importKnowledgePoints,
   exportKnowledgePoints,
-  reorderKnowledgePoints
+  reorderKnowledgePoints,
+  uploadKnowledgeFile
 } from '@/api/index'
 import { ElMessage } from 'element-plus'
 
@@ -256,85 +341,109 @@ const previewData        = ref([])
 const subjectCountMap    = ref({})
 const uploadRef          = ref(null)
 const tableRef          = ref(null)
-const form = ref({ title: '', content: '', difficulty: 3, tags: '' })
+const form = ref({ 
+  title: '', 
+  content: '', 
+  difficulty: 3, 
+  tags: '',
+  grade: '',
+  semester: '',
+  file_url: '',
+  file_name: '',
+  file_type: '',
+  file_size: 0,
+  description: ''
+})
 const originalOrder      = ref([])  // 保存原始顺序
 const orderChanged       = ref(false)
 const selectedRows       = ref([])
+const currentPage         = ref(1)
+const pageSize            = ref(20)
+const filterGrade         = ref('')
+const filterSemester      = ref('')
+const uploadingFile       = ref(false)  // 文件上传状态
+const GRADE_OPTIONS = [
+  '一年级上册','一年级下册','二年级上册','二年级下册',
+  '三年级上册','三年级下册','四年级上册','四年级下册',
+  '五年级上册','五年级下册','六年级上册','六年级下册',
+  '七年级上册','七年级下册','八年级上册','八年级下册',
+  '九年级上册','九年级下册','小升初专项','中考专项',
+]
+const SEMESTER_OPTIONS = ['上学期','下学期']
+
+// 响应式检测
+const isMobile = ref(window.innerWidth < 768)
+function checkMobile() { isMobile.value = window.innerWidth < 768 }
 
 const currentStageName = computed(() => STAGE_LABELS[selectedStageKey.value] || '')
 
 const filteredPoints = computed(() => {
-  if (!searchText.value) return points.value
-  const q = searchText.value.toLowerCase()
-  return points.value.filter(p =>
-    p.title.toLowerCase().includes(q) ||
-    (p.content || '').toLowerCase().includes(q) ||
-    (p.tags || '').toLowerCase().includes(q)
-  )
+  let list = points.value
+  if (searchText.value) {
+    const q = searchText.value.toLowerCase()
+    list = list.filter(p =>
+      p.title.toLowerCase().includes(q) ||
+      (p.content || '').toLowerCase().includes(q) ||
+      (p.tags || '').toLowerCase().includes(q)
+    )
+  }
+  if (filterGrade.value) {
+    list = list.filter(p => p.grade === filterGrade.value)
+  }
+  if (filterSemester.value) {
+    list = list.filter(p => p.semester === filterSemester.value)
+  }
+  return list
+})
+
+const paginatedPoints = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredPoints.value.slice(start, start + pageSize.value)
 })
 
 // ===== 初始化 =====
 onMounted(async () => {
+  window.addEventListener('resize', checkMobile)
   await loadSubjects()
   initDragDrop()
 })
+
+onUnmounted(() => {
+  window.removeEventListener('resize', checkMobile)
+})
+
+let sortableInstance = null
 
 function initDragDrop() {
   nextTick(() => {
     const table = tableRef.value?.$el
     if (!table) return
-    
-    const tbody = table.querySelector('tbody')
+
+    const tbody = table.querySelector('.el-table__body-wrapper tbody')
     if (!tbody) return
-    
-    let draggedIndex = null
-    
-    // 处理拖拽开始
-    tbody.addEventListener('mousedown', (e) => {
-      const row = e.target.closest('tr')
-      if (!row) return
-      
-      // 检查是否点击了排序图标
-      const dragIcon = e.target.closest('.drag-handle')
-      if (!dragIcon) return
-      
-      draggedIndex = Array.from(tbody.children).indexOf(row)
-      row.style.opacity = '0.5'
-      row.style.cursor = 'grabbing'
-    })
-    
-    // 处理拖拽中
-    tbody.addEventListener('mousemove', (e) => {
-      if (draggedIndex === null) return
-      
-      const rows = Array.from(tbody.children)
-      const currentRow = e.target.closest('tr')
-      if (!currentRow || !rows.includes(currentRow)) return
-      
-      const targetIndex = rows.indexOf(currentRow)
-      if (targetIndex === draggedIndex) return
-      
-      // 移动数据
-      const movedItem = points.value.splice(draggedIndex, 1)[0]
-      points.value.splice(targetIndex, 0, movedItem)
-      draggedIndex = targetIndex
-      
-      // 更新序号显示
-      updateOrderNumbers()
-    })
-    
-    // 处理拖拽结束
-    document.addEventListener('mouseup', (e) => {
-      if (draggedIndex === null) return
-      
-      const rows = tbody.querySelectorAll('tr')
-      rows.forEach(row => {
-        row.style.opacity = '1'
-        row.style.cursor = ''
-      })
-      
-      draggedIndex = null
-      orderChanged.value = true
+
+    // 销毁旧实例（切换科目时需要重建）
+    if (sortableInstance) {
+      sortableInstance.destroy()
+      sortableInstance = null
+    }
+
+    sortableInstance = Sortable.create(tbody, {
+      animation: 150,
+      handle: '.drag-handle',
+      ghostClass: 'sortable-ghost',
+      dragClass: 'sortable-drag',
+      onEnd(evt) {
+        const { oldIndex, newIndex } = evt
+        if (oldIndex === newIndex) return
+
+        // 同步更新 points 数组
+        const movedItem = points.value.splice(oldIndex, 1)[0]
+        points.value.splice(newIndex, 0, movedItem)
+
+        orderChanged.value = true
+        updateOrderNumbers()
+      }
     })
   })
 }
@@ -364,17 +473,10 @@ async function loadSubjects() {
 }
 
 async function loadSubjectCounts() {
-  const allSubs = [
-    ...stageTree.value.primary.subjects,
-    ...stageTree.value.middle.subjects,
-    ...stageTree.value.high.subjects
-  ]
-  for (const sub of allSubs) {
-    try {
-      const pts = await getKnowledgePoints(sub.id) || []
-      subjectCountMap.value[sub.id] = pts.length
-    } catch {}
-  }
+  try {
+    const countMap = await getKpCountBySubject() || {}
+    subjectCountMap.value = countMap
+  } catch {}
 }
 
 // ===== 选择科目 =====
@@ -394,7 +496,10 @@ async function loadKP() {
   subjectCountMap.value[selectedSubjectId.value] = points.value.length
   originalOrder.value = points.value.map(p => p.id)
   orderChanged.value = false
-  nextTick(() => updateOrderNumbers())
+  nextTick(() => {
+    updateOrderNumbers()
+    initDragDrop()
+  })
 }
 
 // ===== 保存排序 =====
@@ -417,7 +522,19 @@ async function saveOrder() {
 
 // ===== 添加 / 编辑 =====
 function openAdd() {
-  form.value = { title: '', content: '', difficulty: 3, tags: '' }
+  form.value = { 
+    title: '', 
+    content: '', 
+    difficulty: 3, 
+    tags: '',
+    grade: '',
+    semester: '',
+    file_url: '',
+    file_name: '',
+    file_type: '',
+    file_size: 0,
+    description: ''
+  }
   isEdit.value = false
   dialogVisible.value = true
 }
@@ -426,6 +543,73 @@ function openEdit(row) {
   form.value = { ...row }
   isEdit.value = true
   dialogVisible.value = true
+}
+
+async function handleFileUpload(uploadFile) {
+  if (!uploadFile) return
+  
+  uploadingFile.value = true
+  try {
+    const res = await uploadKnowledgeFile(uploadFile.raw || uploadFile)
+    form.value.file_url = res.file_url
+    form.value.file_name = res.file_name
+    form.value.file_type = res.file_type
+    form.value.file_size = res.file_size
+    
+    ElMessage.success('文件上传成功！')
+  } catch (e) {
+    console.error('文件上传失败:', e)
+    ElMessage.error('文件上传失败：' + (e?.response?.data?.detail || e.message))
+  } finally {
+    uploadingFile.value = false
+  }
+}
+
+function removeFile() {
+  form.value.file_url = ''
+  form.value.file_name = ''
+  form.value.file_type = ''
+  form.value.file_size = 0
+}
+
+function formatFileSize(bytes) {
+  if (!bytes) return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return ''
+  const date = new Date(dateStr)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function previewFile(row) {
+  if (!row.file_url) {
+    ElMessage.warning('该资料没有附件文件')
+    return
+  }
+  
+  // 在新窗口中打开文件（如果是图片直接预览，其他格式下载）
+  const imageTypes = ['jpg', 'png', 'gif', 'jpeg']
+  if (imageTypes.includes(row.file_type?.toLowerCase())) {
+    window.open(row.file_url, '_blank')
+  } else {
+    // 对于非图片文件，创建一个隐藏的下载链接
+    const link = document.createElement('a')
+    link.href = row.file_url
+    link.download = row.file_name || 'download'
+    link.target = '_blank'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    ElMessage.success(`正在下载: ${row.file_name}`)
+  }
 }
 
 async function save() {
@@ -447,37 +631,68 @@ async function remove(id) {
   await loadKP()
 }
 
+async function batchRemove() {
+  if (!selectedRows.value.length) return ElMessage.warning('请先选择要删除的记录')
+  const ids = selectedRows.value.map(r => r.id)
+  try {
+    const res = await batchDeleteKnowledgePoints(ids)
+    ElMessage.success(res?.message || `成功删除 ${ids.length} 条记录`)
+    selectedRows.value = []
+    await loadKP()
+  } catch (e) {
+    ElMessage.error('批量删除失败')
+  }
+}
+
 // ===== 下载模板 =====
 function downloadTemplate() {
   const wb = XLSX.utils.book_new()
-  const readme = [
-    ['【导入说明】'],
-    ['请在"知识点数据"工作表中填写知识点，请勿修改表头行'],
-    ['阶段：只能填写 小学 / 初中 / 高中'],
-    ['科目：小学(语文/数学/英语/道德与法治/科学)'],
-    ['      初中(语文/数学/英语/物理/化学/生物/历史/地理/道德与法治)'],
-    ['      高中(语文/数学/英语/物理/化学/生物/历史/地理/政治)'],
-    ['难度：填1-5的整数，1=非常简单，5=很难'],
-    ['标签：可选，多个用英文逗号分隔，如：力学,基础'],
-  ]
-  const wsReadme = XLSX.utils.aoa_to_sheet(readme)
-  wsReadme['!cols'] = [{ wch: 60 }]
-  XLSX.utils.book_append_sheet(wb, wsReadme, '填写说明')
 
-  const data = [
-    ['阶段', '科目', '标题', '内容', '难度', '标签'],
-    ['小学', '数学', '乘法口诀', '1×1=1，2×2=4，3×3=9...', 2, '乘法,基础'],
-    ['初中', '物理', '牛顿第二定律', 'F=ma，合外力等于质量乘以加速度，方向与合外力方向相同。', 4, '力学'],
-    ['高中', '化学', '元素周期律', '随原子序数递增，元素的物理和化学性质呈周期性变化。', 4, '元素,规律'],
-  ]
-  const wsData = XLSX.utils.aoa_to_sheet(data)
+  // 知识点数据工作表（空白，只有表头）
+  const headerRow = ['阶段', '科目', '标题', '内容', '难度', '标签']
+  const wsData = XLSX.utils.aoa_to_sheet([headerRow])
   wsData['!cols'] = [
-    { wch: 8 }, { wch: 12 }, { wch: 20 }, { wch: 50 }, { wch: 8 }, { wch: 20 }
+    { wch: 10 },  // 阶段
+    { wch: 14 },  // 科目
+    { wch: 25 },  // 标题
+    { wch: 60 },  // 内容
+    { wch: 8 },   // 难度
+    { wch: 20 }   // 标签
   ]
   XLSX.utils.book_append_sheet(wb, wsData, '知识点数据')
 
+  // 填写说明工作表
+  const readmeData = [
+    ['知识点导入模板 - 填写说明'],
+    [''],
+    ['填写规则：'],
+    ['阶段 — 只能填：小学 / 初中 / 高中（必须完全一致）'],
+    ['科目 — 小学：语文、数学、英语、道德与法治、科学'],
+    ['         初中：语文、数学、英语、物理、化学、生物、历史、地理、道德与法治'],
+    ['         高中：语文、数学、英语、物理、化学、生物、历史、地理、政治'],
+    ['标题 — 知识点名称，如：牛顿第二定律'],
+    ['内容 — 知识点详细内容'],
+    ['难度 — 1到5 整数（1最简单  5最难）'],
+    ['标签 — 可选，多个用英文逗号分隔，如：力学,基础'],
+    [''],
+    ['注意事项：'],
+    ['1. 表头行（第1行）不要修改或删除'],
+    ['2. 阶段名必须完全匹配，不能写"初中生"等'],
+    ['3. 难度只能是 1 2 3 4 5 数字'],
+    ['4. 标签列可以留空'],
+    [''],
+    ['导入流程：'],
+    ['1. 下载此模板'],
+    ['2. 在"知识点数据"表中从第2行开始填写'],
+    ['3. 保存为 .xlsx 格式'],
+    ['4. 回到管理后台点"Excel导入"上传'],
+  ]
+  const wsReadme = XLSX.utils.aoa_to_sheet(readmeData)
+  wsReadme['!cols'] = [{ wch: 65 }]
+  XLSX.utils.book_append_sheet(wb, wsReadme, '填写说明')
+
   XLSX.writeFile(wb, '知识点导入模板.xlsx')
-  ElMessage.success('模板下载成功！')
+  ElMessage.success('模板已下载，请在"知识点数据"表中填写内容')
 }
 
 // ===== 读取 Excel 文件 =====
@@ -500,14 +715,17 @@ function onFileChange(file) {
         const content  = (row['内容'] || '').toString().trim()
         const diff     = parseInt(row['难度']) || 3
         const tags     = (row['标签'] || '').toString().trim()
-        const stageKey = STAGE_KEYS_CN[stageCN]
 
-        if (!stageKey || !subName || !title || !content) continue
+        if (!stageCN || !subName || !title || !content) continue
+
+        const stageKey = STAGE_KEYS_CN[stageCN]
+        if (!stageKey) continue
+
         items.push({ stage: stageKey, subject_name: subName, title, content, difficulty: diff, tags })
       }
 
       if (items.length === 0) {
-        ElMessage.warning('未读取到有效数据，请检查 Excel 格式')
+        ElMessage.warning('未读取到有效数据，请检查 Excel 格式是否正确')
       } else {
         previewData.value = items
         ElMessage.success(`已解析 ${items.length} 条数据，请确认后导入`)
@@ -666,4 +884,70 @@ async function exportData() {
 .slide-enter-active, .slide-leave-active { transition: max-height 0.25s ease, opacity 0.2s; overflow: hidden; }
 .slide-enter-from, .slide-leave-to { max-height: 0; opacity: 0; }
 .slide-enter-to, .slide-leave-from { max-height: 500px; opacity: 1; }
+
+/* ===== 移动端响应式适配 ===== */
+@media (max-width: 768px) {
+  .page { padding: 12px !important; flex-direction: column; }
+  .page-header { flex-direction: column; gap: 8px; align-items: flex-start; }
+  .header-btns { width: 100%; display: flex; gap: 8px; }
+  .header-btns .el-button { flex: 1; font-size: 13px; }
+  /* 左右布局改为上下堆叠 */
+  .el-col[span="5"] { width: 100% !important; max-width: 100% !important; margin-bottom: 12px; }
+  .el-col[span="19"] { width: 100% !important; max-width: 100% !important; }
+  .kp-card { min-height: auto; }
+  .subject-tree { max-height: 250px; }
+  .kp-table :deep(th), .kp-table :deep(td) { padding-left: 4px !important; padding-right: 4px !important; }
+}
+@media (max-width: 480px) {
+  .toolbar { flex-wrap: wrap; gap: 4px !important; }
+  .search-box { width: 100% !important; }
+}
+</style>
+
+<!-- SortableJS 样式需要全局作用域，因为 el-table 的 tbody 在 el-table 组件内部渲染 -->
+<style>
+.sortable-ghost {
+  opacity: 0.4;
+  background: #f0f0f0 !important;
+}
+.sortable-drag {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.sortable-ghost td {
+  border-bottom: 2px dashed #409eff !important;
+}
+
+/* 知识点对话框 - 窄宽样式 */
+.knowledge-dialog .el-dialog {
+  max-height: 500px;
+  width: 360px !important;
+}
+.knowledge-dialog .el-dialog__body {
+  max-height: 350px;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+.knowledge-dialog .el-form {
+  width: 100%;
+}
+.knowledge-dialog .el-form-item__content {
+  max-width: 100%;
+  overflow: hidden;
+}
+.knowledge-dialog .el-input,
+.knowledge-dialog .el-textarea {
+  width: 100%;
+}
+.kp-name-text {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* tooltip宽度跟随表格列宽 */
+.el-table .cell .el-tooltip__popper {
+  max-width: none !important;
+}
 </style>

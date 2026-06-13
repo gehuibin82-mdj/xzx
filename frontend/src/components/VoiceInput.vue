@@ -2,46 +2,51 @@
   <div class="voice-input">
     <!-- 录音控制区 -->
     <div class="recorder-bar">
-      <!-- 未录音 & 没有已存录音：显示开始录音 -->
-      <el-button
-        v-if="!isRecording && !audioUrl"
-        type="primary"
-        round
-        :size="size"
-        @click="startRecording"
-      >
-        <el-icon><Microphone /></el-icon>
-        &nbsp;开始录音
-      </el-button>
+      <!-- 未录音 & 没有已存录音：显示小话筒图标 -->
+      <el-tooltip v-if="!isRecording && !audioUrl" content="开始录音" placement="top">
+        <el-button
+          type="primary"
+          circle
+          :size="iconSize"
+          @click="startRecording"
+          class="mic-btn"
+        >
+          <el-icon :size="iconIconSize"><Microphone /></el-icon>
+        </el-button>
+      </el-tooltip>
 
-      <!-- 录音中：显示停止 + 动态波形 -->
+      <!-- 录音中：小红点 + 时间 + 停止小按钮 -->
       <div v-if="isRecording" class="recording-row">
         <span class="rec-dot"></span>
         <span class="rec-time">{{ formatTime(elapsed) }}</span>
-        <el-button type="danger" round :size="size" @click="stopRecording">
-          <el-icon><VideoPause /></el-icon>
-          &nbsp;停止录音
-        </el-button>
+        <el-tooltip content="停止录音" placement="top">
+          <el-button type="danger" circle :size="iconSize" @click="stopRecording" class="mic-btn">
+            <el-icon :size="iconIconSize"><VideoPause /></el-icon>
+          </el-button>
+        </el-tooltip>
       </div>
 
-      <!-- 有录音：播放 / 删除 -->
+      <!-- 有录音：小播放/暂停 + 小删除 + 时长 -->
       <div v-if="!isRecording && audioUrl" class="playback-row">
         <audio ref="audioEl" :src="audioUrl" style="display:none" @ended="isPlaying = false" />
-        <el-button
-          :type="isPlaying ? 'warning' : 'success'"
-          round
-          :size="size"
-          @click="togglePlay"
-        >
-          <el-icon>
-            <component :is="isPlaying ? 'VideoPause' : 'VideoPlay'" />
-          </el-icon>
-          &nbsp;{{ isPlaying ? '暂停' : '播放录音' }}
-        </el-button>
-        <el-button type="danger" plain round :size="size" @click="deleteRecording">
-          <el-icon><Delete /></el-icon>
-          &nbsp;删除
-        </el-button>
+        <el-tooltip :content="isPlaying ? '暂停' : '播放录音'" placement="top">
+          <el-button
+            :type="isPlaying ? 'warning' : 'success'"
+            circle
+            :size="iconSize"
+            @click="togglePlay"
+            class="mic-btn"
+          >
+            <el-icon :size="iconIconSize">
+              <component :is="isPlaying ? 'VideoPause' : 'VideoPlay'" />
+            </el-icon>
+          </el-button>
+        </el-tooltip>
+        <el-tooltip content="删除录音" placement="top">
+          <el-button type="danger" plain circle :size="iconSize" @click="deleteRecording" class="mic-btn">
+            <el-icon :size="iconIconSize"><Delete /></el-icon>
+          </el-button>
+        </el-tooltip>
         <span class="audio-duration">{{ formatTime(audioDuration) }}</span>
       </div>
     </div>
@@ -76,6 +81,12 @@
       :closable="false"
       style="margin-top:10px"
     />
+
+    <!-- 自动转换提示 -->
+    <div v-if="showTranscript && autoConvert && !notSupported" class="convert-hint">
+      <span class="hint-icon">✨</span>
+      语音自动识别数学/物理/化学符号，如"二分之一"→ \frac{1}{2}，"阿尔法"→ α
+    </div>
   </div>
 </template>
 
@@ -89,11 +100,16 @@ import {
   Delete,
   ChatLineRound
 } from '@element-plus/icons-vue'
+import { convertVoiceToLatex } from '@/utils/symbolVoiceDict'
 
 // ===================== Props =====================
 const props = defineProps({
-  /** 组件尺寸 */
+  /** 组件尺寸（保留兼容） */
   size: { type: String, default: 'default' },
+  /** 图标按钮尺寸，默认 'small' */
+  iconSize: { type: String, default: 'small' },
+  /** 图标内部尺寸，默认 14 */
+  iconIconSize: { type: Number, default: 14 },
   /** 是否显示文字识别区 */
   showTranscript: { type: Boolean, default: true },
   /** 识别语言 */
@@ -101,7 +117,9 @@ const props = defineProps({
   /** 文本框行数 */
   rows: { type: Number, default: 4 },
   /** 外部传入初始文字（用于继续编辑） */
-  modelValue: { type: String, default: '' }
+  modelValue: { type: String, default: '' },
+  /** 是否自动将语音识别的中文数学/物理/化学读法转为 LaTeX 符号 */
+  autoConvert: { type: Boolean, default: true }
 })
 
 const emit = defineEmits(['update:modelValue', 'recorded', 'transcript-change'])
@@ -255,24 +273,19 @@ function startSpeechRecognition(stream) {
 
   recognition.onstart = () => {
     isTranscribing.value = true
-    console.log('[VoiceInput] 识别已启动，lang:', props.lang)
   }
 
   recognition.onend = () => {
     isTranscribing.value = false
-    console.log('[VoiceInput] 识别结束，isRecording:', isRecording.value)
     if (isRecording.value && recognition) {
       // 自动重启，防止超时
       setTimeout(() => {
-        try { recognition && recognition.start() } catch (e) {
-          console.warn('[VoiceInput] 重启识别失败:', e)
-        }
+        try { recognition && recognition.start() } catch (e) {}
       }, 200)
     }
   }
 
   recognition.onerror = (e) => {
-    console.error('[VoiceInput] 识别错误:', e.error, e.message)
     if (e.error === 'not-allowed') {
       ElMessage.error('麦克风权限被拒绝，无法识别语音')
       notSupported.value = true
@@ -285,16 +298,22 @@ function startSpeechRecognition(stream) {
   }
 
   recognition.onresult = (event) => {
-    console.log('[VoiceInput] 收到识别结果，results 数量:', event.results.length)
     let interim = ''
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const res = event.results[i]
       if (res.isFinal) {
-        finalText += res[0].transcript
-        console.log('[VoiceInput] 最终结果:', res[0].transcript)
+        let txt = res[0].transcript
+        // 自动转换中文数学/物理/化学读法为 LaTeX
+        if (props.autoConvert) {
+          txt = convertVoiceToLatex(txt)
+        }
+        finalText += txt
       } else {
-        interim += res[0].transcript
-        console.log('[VoiceInput] 临时结果:', res[0].transcript)
+        let txt = res[0].transcript
+        if (props.autoConvert) {
+          txt = convertVoiceToLatex(txt)
+        }
+        interim += txt
       }
     }
     transcript.value = finalText + interim
@@ -304,9 +323,8 @@ function startSpeechRecognition(stream) {
 
   try {
     recognition.start()
-    console.log('[VoiceInput] recognition.start() 已调用')
   } catch (e) {
-    console.error('[VoiceInput] recognition.start() 异常:', e)
+    // 启动失败，静默处理
   }
 }
 
@@ -391,8 +409,13 @@ defineExpose({
 .recorder-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   flex-wrap: wrap;
+}
+
+/* 小话筒/控制按钮 */
+.mic-btn {
+  flex-shrink: 0;
 }
 
 /* 录音中状态 */
@@ -468,5 +491,17 @@ defineExpose({
   font-size: 14px;
   line-height: 1.8;
   padding: 12px;
+}
+
+/* 自动转换提示 */
+.convert-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #909399;
+  line-height: 1.6;
+}
+
+.convert-hint .hint-icon {
+  margin-right: 2px;
 }
 </style>

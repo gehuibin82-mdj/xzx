@@ -53,3 +53,4 @@ backend/test_output.txt
 # 前端构建产物
 frontend/dist/
 frontend/node_modules/
+migrate_data/

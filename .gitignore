@@ -22,6 +22,8 @@ backend/uploads/
 
 # 数据库文件（含用户数据，不提交）
 *.db
+*.db-shm
+*.db-wal
 *.db.orig
 
 # 备份文件
@@ -29,6 +31,7 @@ backend/backups/
 
 # Redis 全部（含二进制和数据）
 redis/
+dump.rdb
 
 # AI 模型文件
 backend/models/
